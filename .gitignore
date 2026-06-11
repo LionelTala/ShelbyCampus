@@ -1,7 +1,7 @@
 /vendor/
 /node_modules/
 .env
-.env.*
+ 
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml

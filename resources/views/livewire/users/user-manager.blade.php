@@ -35,10 +35,12 @@
             <p class="text-xl sm:text-2xl font-bold" style="color: {{ $primaryColor }}">{{ $stats['total'] }}</p>
             <p class="text-xs text-slate-500">Total</p>
         </div>
+        @if (auth()->user()->isSuperAdmin())
         <div class="bg-white rounded-xl border border-slate-200 p-3 sm:p-4 text-center">
             <p class="text-xl sm:text-2xl font-bold text-purple-600">{{ $stats['super_admin'] }}</p>
             <p class="text-xs text-slate-500">Super Admin</p>
         </div>
+        @endif
         <div class="bg-white rounded-xl border border-slate-200 p-3 sm:p-4 text-center">
             <p class="text-xl sm:text-2xl font-bold text-red-600">{{ $stats['admin_centre'] }}</p>
             <p class="text-xs text-slate-500">Admin Centre</p>
@@ -144,7 +146,10 @@
         <div>
             <select wire:model.live="roleFilter" class="w-full sm:w-40 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                 <option value="">Tous les rôles</option>
-                <option value="super_admin">Super Admin</option>
+                @if (auth()->user()->isSuperAdmin())
+                     <option value="super_admin">Super Admin</option>
+
+                @endif
                 <option value="admin_centre">Admin Centre</option>
                 <option value="admin">Admin</option>
                 <option value="scolarite">Scolarité</option>
@@ -159,6 +164,7 @@
         <!-- Version mobile (cartes) -->
         <div class="block sm:hidden divide-y divide-slate-100">
             @forelse($users as $user)
+                @if ($user->role != 'super_admin')
                 <div class="p-4">
                     <div class="flex justify-between items-start mb-2">
                         <div class="flex items-center gap-2">
@@ -193,6 +199,7 @@
                         @endif
                     </div>
                 </div>
+                @endif
             @empty
                 <div class="p-8 text-center text-slate-500">
                     <i class="fas fa-users text-4xl mb-2 block opacity-50"></i>
@@ -217,7 +224,9 @@
                 </thead>
                 <tbody>
                     @forelse($users as $user)
-                        <tr class="border-b border-slate-100 hover:bg-slate-50">
+                       @if ($user->role != 'super_admin')
+
+                         <tr class="border-b border-slate-100 hover:bg-slate-50">
                             <td class="py-2 sm:py-3 px-3 sm:px-4">
                                 <div class="flex items-center gap-2">
                                     <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background: linear-gradient(135deg, {{ $primaryColor }}, {{ $secondaryColor }})">
@@ -239,16 +248,17 @@
                             </td>
                             <td class="py-2 sm:py-3 px-3 sm:px-4 text-slate-500 text-sm">{{ $user->created_at->format('d/m/Y') }}</td>
                             @if(auth()->user()->canManageUsers())
-                            <td class="py-2 sm:py-3 px-3 sm:px-4 text-center whitespace-nowrap">
-                                <button wire:click="edit({{ $user->id }})" class="hover:text-blue-800 mx-0.5 sm:mx-1 p-1" style="color: {{ $primaryColor }}">
-                                    <i class="fas fa-edit text-sm"></i>
-                                </button>
-                                <button wire:click="confirmDelete({{ $user->id }})" class="text-red-600 hover:text-red-800 mx-0.5 sm:mx-1 p-1">
-                                    <i class="fas fa-trash-alt text-sm"></i>
-                                </button>
-                            </td>
-                            @endif
+                                <td class="py-2 sm:py-3 px-3 sm:px-4 text-center whitespace-nowrap">
+                                    <button wire:click="edit({{ $user->id }})" class="hover:text-blue-800 mx-0.5 sm:mx-1 p-1" style="color: {{ $primaryColor }}">
+                                        <i class="fas fa-edit text-sm"></i>
+                                    </button>
+                                    <button wire:click="confirmDelete({{ $user->id }})" class="text-red-600 hover:text-red-800 mx-0.5 sm:mx-1 p-1">
+                                        <i class="fas fa-trash-alt text-sm"></i>
+                                    </button>
+                                </td>
+                                @endif
                         </tr>
+                        @endif
                     @empty
                         <tr>
                             <td colspan="{{ auth()->user()->canManageUsers() ? 5 : 4 }}" class="py-6 sm:py-8 text-center text-slate-500">

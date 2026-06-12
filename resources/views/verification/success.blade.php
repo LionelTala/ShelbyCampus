@@ -70,22 +70,12 @@
             font-size: 13px;
             font-weight: bold;
         }
-        .badge-registration {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-        .badge-payment {
-            background: #dcfce7;
-            color: #166534;
-        }
-        .badge-transcript {
-            background: #fef3c7;
-            color: #92400e;
-        }
-        .badge-certificate {
-            background: #e0e7ff;
-            color: #3730a3;
-        }
+        .badge-registration { background: #dbeafe; color: #1e40af; }
+        .badge-payment { background: #dcfce7; color: #166534; }
+        .badge-transcript { background: #fef3c7; color: #92400e; }
+        .badge-certificate { background: #e0e7ff; color: #3730a3; }
+        .badge-card { background: #f3e8ff; color: #6b21a8; }
+
         .amount {
             font-size: 20px;
             font-weight: bold;
@@ -115,27 +105,27 @@
                     </div>
                     <div class="info-item">
                         <span class="label">Matricule :</span>
-                        <span class="value">{{ $document['matricule'] }}</span>
+                        <span class="value">{{ $document['matricule'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Étudiant :</span>
-                        <span class="value">{{ $document['name'] }}</span>
+                        <span class="value">{{ $document['name'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Formation :</span>
-                        <span class="value">{{ $document['program'] }} ({{ $document['program_code'] }})</span>
+                        <span class="value">{{ $document['program'] ?? '-' }} ({{ $document['program_code'] ?? '-' }})</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Niveau :</span>
-                        <span class="value">{{ $document['level'] }}</span>
+                        <span class="value">{{ $document['level'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">N° inscription :</span>
-                        <span class="value">{{ $document['registration_number'] }}</span>
+                        <span class="value">{{ $document['registration_number'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Date inscription :</span>
-                        <span class="value">{{ $document['registration_date'] }}</span>
+                        <span class="value">{{ $document['registration_date'] ?? '-' }}</span>
                     </div>
                     @break
 
@@ -146,39 +136,39 @@
                     </div>
                     <div class="info-item">
                         <span class="label">N° Reçu :</span>
-                        <span class="value"><strong>{{ $document['payment_number'] }}</strong></span>
+                        <span class="value"><strong>{{ $document['payment_number'] ?? '-' }}</strong></span>
                     </div>
                     <div class="info-item">
                         <span class="label">Matricule :</span>
-                        <span class="value">{{ $document['matricule'] }}</span>
+                        <span class="value">{{ $document['matricule'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Étudiant :</span>
-                        <span class="value">{{ $document['name'] }}</span>
+                        <span class="value">{{ $document['name'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Formation :</span>
-                        <span class="value">{{ $document['program'] }}</span>
+                        <span class="value">{{ $document['program'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Niveau :</span>
-                        <span class="value">{{ $document['level'] }}</span>
+                        <span class="value">{{ $document['level'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Montant :</span>
-                        <span class="value amount">{{ number_format($document['amount'], 0, ',', ' ') }} FCFA</span>
+                        <span class="value amount">{{ number_format($document['amount'] ?? 0, 0, ',', ' ') }} FCFA</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Reste à payer :</span>
-                        <span class="value">{{ number_format($document['remaining'], 0, ',', ' ') }} FCFA</span>
+                        <span class="value">{{ number_format($document['remaining'] ?? 0, 0, ',', ' ') }} FCFA</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Date paiement :</span>
-                        <span class="value">{{ $document['payment_date'] }}</span>
+                        <span class="value">{{ $document['payment_date'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Enregistré par :</span>
-                        <span class="value">{{ $document['recorded_by'] }}</span>
+                        <span class="value">{{ $document['recorded_by'] ?? '-' }}</span>
                     </div>
                     @break
 
@@ -189,38 +179,77 @@
                     </div>
                     <div class="info-item">
                         <span class="label">Matricule :</span>
-                        <span class="value">{{ $document['matricule'] }}</span>
+                        <span class="value">{{ $document['matricule'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Étudiant :</span>
-                        <span class="value">{{ $document['name'] }}</span>
+                        <span class="value">{{ $document['name'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Moyenne générale :</span>
-                        <span class="value amount">{{ number_format($document['average'], 2) }}/20</span>
+                        <span class="value amount">{{ number_format($document['average'] ?? 0, 2) }}/20</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Année Académique :</span>
+                        <span class="value">{{ $document['academic_year'] ?? '-' }}</span>
                     </div>
                     @break
 
                 @case('certificate')
                     <div class="info-item">
                         <span class="label">Type :</span>
-                        <span class="value"><span class="badge badge-certificate">Attestation</span></span>
+                        <span class="value"><span class="badge badge-certificate">Attestation de scolarité</span></span>
                     </div>
                     <div class="info-item">
-                        <span class="label">N° Attestation :</span>
-                        <span class="value"><strong>{{ $document['certificate_number'] }}</strong></span>
+                        <span class="label">Matricule :</span>
+                        <span class="value">{{ $document['matricule'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
                         <span class="label">Étudiant :</span>
-                        <span class="value">{{ $document['name'] }}</span>
+                        <span class="value"><strong>{{ $document['name'] ?? '-' }}</strong></span>
                     </div>
                     <div class="info-item">
-                        <span class="label">Formation :</span>
-                        <span class="value">{{ $document['program'] }}</span>
+                        <span class="label">Filière :</span>
+                        <span class="value">{{ $document['program_name'] ?? $document['program'] ?? '-' }}</span>
                     </div>
                     <div class="info-item">
-                        <span class="label">Mention :</span>
-                        <span class="value">{{ $document['mention'] }}</span>
+                        <span class="label">Niveau :</span>
+                        <span class="value">{{ $document['level'] ?? '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Année Académique :</span>
+                        <span class="value">{{ $document['academic_year'] ?? '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Établissement :</span>
+                        <span class="value">{{ $document['school'] ?? '-' }}</span>
+                    </div>
+                    @break
+
+                @case('student_card')
+                    <div class="info-item">
+                        <span class="label">Type :</span>
+                        <span class="value"><span class="badge badge-card">Carte d'étudiant</span></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Matricule :</span>
+                        <span class="value"><strong>{{ $document['matricule'] ?? '-' }}</strong></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Étudiant :</span>
+                        <span class="value">{{ $document['name'] ?? '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Filière / Code :</span>
+                        <span class="value">{{ $document['program'] ?? '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Niveau d'études :</span>
+                        <span class="value">{{ $document['level'] ?? '-' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Année Validité :</span>
+                        <span class="value">{{ $document['academic_year'] ?? '-' }}</span>
                     </div>
                     @break
             @endswitch

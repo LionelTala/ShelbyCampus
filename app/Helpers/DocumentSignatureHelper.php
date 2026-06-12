@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Hash;
 
 if (!function_exists('generateDocumentSignature')) {
+    /**
+     * Génère une signature HMAC-SHA256 sécurisée pour un tableau de données.
+     */
     function generateDocumentSignature($data)
     {
         $secretKey = env('DOCUMENT_SIGNATURE_KEY', 'ShelbyCampus_S3cr3tK3y_2026');
@@ -12,6 +15,9 @@ if (!function_exists('generateDocumentSignature')) {
 }
 
 if (!function_exists('verifyDocumentSignature')) {
+    /**
+     * Vérifie si la signature fournie correspond aux données fournies.
+     */
     function verifyDocumentSignature($data, $signature)
     {
         $expectedSignature = generateDocumentSignature($data);
@@ -20,6 +26,9 @@ if (!function_exists('verifyDocumentSignature')) {
 }
 
 if (!function_exists('getVerificationUrl')) {
+    /**
+     * Récupère l'URL de base pour la vérification des documents.
+     */
     function getVerificationUrl()
     {
         $appUrl = rtrim(env('APP_URL', 'http://localhost:8000'), '/');
@@ -27,26 +36,29 @@ if (!function_exists('getVerificationUrl')) {
     }
 }
 
-// Fonction générique pour tous les types de documents
 if (!function_exists('generateSecureQRData')) {
+    /**
+     * Fonction générique pour formater le payload final encodé en Base64 pour l'URL du QR Code.
+     */
     function generateSecureQRData($documentType, $data)
     {
         $verificationUrl = getVerificationUrl();
 
         $payload = [
-            'type' => $documentType, // 'registration', 'payment', 'transcript', 'certificate', 'pv'
+            'type' => $documentType,
             'data' => $data,
             'sig' => generateDocumentSignature($data),
-            'v' => 1,
-            'issued_at' => now()->toIso8601String()
+            'v' => 1
         ];
 
         return $verificationUrl . '?q=' . urlencode(base64_encode(json_encode($payload)));
     }
 }
 
-// Fonctions spécifiques pour chaque type de document
 if (!function_exists('generateRegistrationQRData')) {
+    /**
+     * Génère les données sécurisées pour l'attestation d'inscription.
+     */
     function generateRegistrationQRData($student, $registration, $program, $level)
     {
         $data = [
@@ -67,13 +79,16 @@ if (!function_exists('generateRegistrationQRData')) {
 }
 
 if (!function_exists('generatePaymentQRData')) {
+    /**
+     * Génère les données sécurisées pour un reçu de paiement.
+     */
     function generatePaymentQRData($payment, $student, $registration)
     {
         $data = [
             'matricule' => $student->matricule,
             'name' => $student->first_name . ' ' . $student->last_name,
             'payment_number' => $payment->payment_number,
-            'payment_date' => $payment->payment_date->format('d/m/Y'),
+            'payment_date' => $payment->payment_date->format('d/m/Y'), // Utilisation de la date fixe du paiement
             'amount' => $payment->amount,
             'remaining' => $registration->remaining_amount,
             'payment_type' => $payment->payment_type,
@@ -87,24 +102,29 @@ if (!function_exists('generatePaymentQRData')) {
 }
 
 if (!function_exists('generateTranscriptQRData')) {
-    function generateTranscriptQRData($student, $grades, $average)
+    /**
+     * Génère les données sécurisées pour un relevé de notes.
+     */
+    function generateTranscriptQRData($student, $grades, $average, $registration)
     {
         $data = [
             'matricule' => $student->matricule,
             'name' => $student->first_name . ' ' . $student->last_name,
             'average' => $average,
             'grades_count' => count($grades),
-            'issued_at' => now()->format('d/m/Y'),
+            'academic_year' => $registration->academicYear->name ?? '-', // Date fixe via l'année académique au lieu de now()
         ];
 
         return generateSecureQRData('transcript', $data);
     }
 }
+
 if (!function_exists('generateCertificateQRData')) {
+    /**
+     * Génère les données sécurisées pour un certificat de scolarité.
+     */
     function generateCertificateQRData($student, $registration, $school)
     {
-        $verificationUrl = getVerificationUrl();
-
         $data = [
             'type' => 'certificate',
             'matricule' => $student->matricule,
@@ -114,66 +134,28 @@ if (!function_exists('generateCertificateQRData')) {
             'level' => $registration?->level->name ?? '-',
             'academic_year' => $registration?->academicYear->name ?? date('Y'),
             'school' => $school->name ?? '',
-            'issued_at' => now()->format('d/m/Y'),
-            'validity' => 'Document certifiant l\'inscription régulière de l\'étudiant',
+            'validity' => 'Document certifiant l\'inscription de l\'étudiant',
         ];
 
-        $payload = [
-            'data' => $data,
-            'sig' => generateDocumentSignature($data),
-            'v' => 1
-        ];
-
-        return $verificationUrl . '?q=' . urlencode(base64_encode(json_encode($payload)));
+        return generateSecureQRData('certificate', $data);
     }
 }
 
-// ... existing code ...
-
 if (!function_exists('generateStudentCardQRData')) {
+    /**
+     * Génère les données sécurisées pour la carte d'étudiant.
+     */
     function generateStudentCardQRData($student, $registration)
     {
-        $verificationUrl = getVerificationUrl();
-
         $data = [
             'type' => 'student_card',
             'matricule' => $student->matricule,
             'name' => $student->first_name . ' ' . $student->last_name,
             'program' => $registration?->program->shortcode ?? '-',
             'level' => $registration?->level->name ?? '-',
-            'valid_until' => now()->addYears(1)->format('Y-m-d'),
+            'academic_year' => $registration?->academicYear->name ?? date('Y'), // Permet de valider l'année en cours de manière fixe lors du scan
         ];
 
-        $payload = [
-            'data' => $data,
-            'sig' => generateDocumentSignature($data),
-            'v' => 1
-        ];
-
-        return $verificationUrl . '?q=' . urlencode(base64_encode(json_encode($payload)));
-    }
-}
-if (!function_exists('generateCertificateQRData')) {
-    function generateCertificateQRData($student, $registration, $school)
-    {
-        $verificationUrl = getVerificationUrl();
-
-        $data = [
-            'type' => 'certificate',
-            'matricule' => $student->matricule,
-            'name' => $student->first_name . ' ' . $student->last_name,
-            'program' => $registration?->program->shortcode ?? '-',
-            'level' => $registration?->level->name ?? '-',
-            'school' => $school->name ?? '',
-            'issued_at' => now()->format('d/m/Y'),
-        ];
-
-        $payload = [
-            'data' => $data,
-            'sig' => generateDocumentSignature($data),
-            'v' => 1
-        ];
-
-        return $verificationUrl . '?q=' . urlencode(base64_encode(json_encode($payload)));
+        return generateSecureQRData('student_card', $data);
     }
 }

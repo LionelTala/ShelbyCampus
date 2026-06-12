@@ -4,9 +4,10 @@
     <meta charset="utf-8">
     <title>Certificat de scolarité - {{ $student->matricule }}</title>
     <style>
+        /* 1. Définition de marges physiques strictes pour cadrer le document globalement */
         @page {
-            size: A4;
-            margin: 0;
+            size: A4 portrait;
+            margin: 20mm 15mm 20mm 15mm;
         }
 
         * {
@@ -18,13 +19,16 @@
         body {
             font-family: 'DejaVu Sans', 'Arial', sans-serif;
             background: white;
+            color: #1e293b;
+            line-height: 1.6;
+            width: 100%;
         }
 
         .certificate {
-            width: 100%;
-            min-height: 297mm;
+            width: 96%;
+            margin-left: 10px;
             position: relative;
-            background: white;
+            justify-content: center;
         }
 
         /* Filigrane de sécurité */
@@ -34,35 +38,40 @@
             left: 50%;
             transform: translate(-50%, -50%) rotate(-30deg);
             text-align: center;
-            opacity: 0.04;
-            font-size: 100px;
+            opacity: 0.035;
+            font-size: 60px;
             font-weight: bold;
             color: {{ $school->primary_color ?? '#2563EB' }};
             white-space: nowrap;
             pointer-events: none;
             z-index: 0;
+            width: 100%;
         }
 
-        /* Contenu principal */
         .content {
-            padding: 35px 40px;
             position: relative;
             z-index: 1;
+            width: 100%;
         }
 
-        /* ─── EN-TÊTE AVEC CADRE ─────────────────────────────────────── */
+        /* ─── EN-TÊTE PARFAITEMENT ALIGNÉ (100%) ────────────────────── */
         .header {
             margin-bottom: 30px;
+            width: 100%;
+
         }
 
         .header-table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
         }
 
         .logo-cell {
-            width: 100px;
+            width: 90px;
             text-align: left;
+            vertical-align: middle;
+            margin-top: 20px;
         }
 
         .logo {
@@ -70,192 +79,197 @@
             height: 80px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid {{ $school->primary_color ?? '#2563EB' }};
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
+         }
 
         .title-cell {
             text-align: right;
+            vertical-align: middle;
         }
 
         .school-name {
-            font-size: 20px;
+            font-size: 24px;
             font-weight: bold;
             color: {{ $school->primary_color ?? '#2563EB' }};
-            letter-spacing: 2px;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
         }
 
         .school-info {
-            font-size: 9px;
+            font-size: 10px;
             color: #64748b;
-            margin-top: 5px;
+            margin-top: 4px;
+            line-height: 1.4;
         }
 
-        /* ─── TITRE DU DOCUMENT AVEC BORDURE ──────────────────────────── */
+        /* ─── TITRE AVEC BORDURES COULEUR SECONDAIRE ────────────────── */
         .doc-title {
             text-align: center;
-            margin: 30px 0 25px;
+            margin: 30px 0;
+            width: 100%;
         }
 
         .doc-title h1 {
             display: inline-block;
             font-size: 22px;
             font-weight: bold;
-            color: {{ $school->primary_color ?? '#1e40af' }};
+            color: #0f172a;
             text-transform: uppercase;
-            letter-spacing: 3px;
+            letter-spacing: 2px;
             margin: 0;
-            padding: 10px 35px;
-            border-top: 3px solid {{ $school->primary_color ?? '#2563EB' }};
-            border-bottom: 3px solid {{ $school->primary_color ?? '#2563EB' }};
+            padding: 8px 40px;
+            border-top: 3px solid {{ $school->secondary_color ?? '#7C3AED' }};
+            border-bottom: 3px solid {{ $school->secondary_color ?? '#7C3AED' }};
             background: white;
-            position: relative;
         }
 
-        .doc-title h1::before {
-            content: "★";
-            position: absolute;
-            left: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #f59e0b;
-            font-size: 14px;
-        }
-
-        .doc-title h1::after {
-            content: "★";
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #f59e0b;
-            font-size: 14px;
-        }
-
-        /* ─── CORPS DU TEXTE ─────────────────────────────────────────── */
+        /* ─── CORPS DU TEXTE AVEC BLOCAGE DE LARGEUR 100% ───────────── */
         .body-text {
-            margin: 20px 0;
-            line-height: 1.8;
-            font-size: 12px;
+            margin: 15px 0;
+            margin-left: 10px;
+            line-height: 1.7;
+            font-size: 13.5px;
             text-align: justify;
-            color: #334155;
+            color: #1e293b;
+            width: 95%;
         }
 
-        /* ─── NOM DE L'ÉTUDIANT EN ÉVIDENCE ──────────────────────────── */
-        .student-name {
-            font-size: 24px;
-            font-weight: bold;
-            text-align: center;
+        .body-text p {
+            margin-bottom: 10px;
+        }
+
+        /* ─── CONTENEUR ÉTUDIANT STABLE ─────────────────────────────── */
+        .student-container {
+            width: 98%;
             margin: 25px 0;
-            padding: 12px;
-            background: linear-gradient(135deg, {{ $school->primary_color ?? '#2563EB' }}08, {{ $school->secondary_color ?? '#7C3AED' }}08);
-            border-left: 5px solid {{ $school->primary_color ?? '#2563EB' }};
-            border-right: 5px solid {{ $school->secondary_color ?? '#7C3AED' }};
-            color: {{ $school->primary_color ?? '#1e40af' }};
-            letter-spacing: 1px;
+            background: #f8fafc;
+            border-left: 6px solid {{ $school->secondary_color ?? '#7C3AED' }};
+            padding: 15px;
+            text-align: center;
         }
 
-        /* ─── TABLEAU DES INFORMATIONS ───────────────────────────────── */
+        .student-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #000000;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .inscription-text {
+            text-align: center;
+            font-size: 14px;
+            margin: 20px 0;
+            color: #1e293b;
+            width: 100%;
+        }
+
+        /* ─── TABLEAU DES INFORMATIONS STABLE À 100% ────────────────── */
         .info-table {
             width: 90%;
-            margin: 25px auto;
+            margin: 25px 0;
             border-collapse: collapse;
-            background: #f8fafc;
-            border-radius: 12px;
-            overflow: hidden;
+            table-layout: fixed;
         }
 
         .info-table td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 6px;
+            border-bottom: 1px solid {{ $school->secondary_color ?? '#7C3AED' }}20;
+            font-size: 13px;
+            vertical-align: middle;
         }
 
-        .info-table tr:last-child td {
-            border-bottom: none;
+        /* Distribution exacte des colonnes (20% / 30% / 20% / 30%) */
+        .w-label { width: 20%; font-weight: bold; color: #475569; text-transform: uppercase; }
+        .w-value { width: 30%; color: #000000; font-weight: bold; }
+
+        /* ─── STRUCTURE PIED DE PAGE : STRUCTURE ALIGNÉE ─────────────── */
+        .footer-layout-table {
+            width:97%;
+            border-collapse: collapse;
+            margin-top: 40px;
+            margin-left: 5px;
+            table-layout: fixed;
         }
 
-        .info-label {
-            font-weight: bold;
-            width: 130px;
-            color: {{ $school->primary_color ?? '#2563EB' }};
-            background: #f1f5f9;
+        .footer-layout-table td {
+            padding: 0;
+            vertical-align: bottom;
         }
 
-        .info-value {
-            color: #1e293b;
-            font-weight: 500;
+        .qr-cell {
+            width: 40%;
+            text-align: left;
+            margin-left: 10px;
         }
 
-        /* ─── CADRE D'ATTESTATION ────────────────────────────────────── */
-        .attestation-box {
-            background: linear-gradient(135deg, {{ $school->primary_color ?? '#2563EB' }}05, {{ $school->secondary_color ?? '#7C3AED' }}05);
-            border-left: 4px solid {{ $school->primary_color ?? '#2563EB' }};
-            padding: 15px 20px;
-            margin: 20px 0;
-            border-radius: 8px;
-        }
-
-        /* ─── QR CODE À GAUCHE, SIGNATURE À DROITE ───────────────────── */
-        .footer-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-top: 35px;
+        .signature-cell {
+            width: 60%;
+            text-align: right;
         }
 
         .qr-box {
+            display: inline-block;
             text-align: center;
         }
 
         .qr-code {
             width: 85px;
             height: 85px;
-            border: 2px solid {{ $school->primary_color ?? '#2563EB' }};
-            border-radius: 12px;
+            border: 1px solid #cbd5e1;
             padding: 5px;
+            background: white;
         }
 
         .qr-text {
-            font-size: 7px;
-            color: {{ $school->primary_color ?? '#2563EB' }};
+            font-size: 7.5px;
+            color: #64748b;
             margin-top: 5px;
         }
 
         .signature-box {
+            display: inline-block;
+            width: 280px;
             text-align: center;
         }
 
         .signature-line {
-            border-top: 1.5px solid #334155;
-            width: 220px;
-            padding-top: 8px;
-            font-size: 10px;
-            font-weight: 500;
-            color: #1e293b;
+            font-size: 14px;
+            font-weight: bold;
+            color: #000000;
         }
 
         .signature-title {
-            font-size: 9px;
+            font-size: 11px;
             color: #64748b;
             margin-top: 4px;
+            margin-bottom: 60px; /* Espace pour le tampon physique */
         }
 
-        /* ─── FOOTER ─────────────────────────────────────────────────── */
+        .signature-date {
+            font-size: 11px;
+            color: #1e293b;
+            font-style: italic;
+            border-top: 1px solid #94a3b8;
+            padding-top: 6px;
+        }
+
+        /* ─── TEXTES TOUT EN BAS ────────────────────────────────────── */
         .footer {
-            margin-top: 30px;
+            margin-top: 50px;
             text-align: center;
-            font-size: 8px;
+            font-size: 9px;
             color: #94a3b8;
             border-top: 1px solid #e2e8f0;
-            padding-top: 15px;
+            padding-top: 12px;
+            width: 100%;
         }
 
         .reference {
-            font-size: 7px;
+            font-size: 8px;
             color: #94a3b8;
             text-align: center;
-            margin-top: 8px;
+            margin-top: 4px;
+            width: 100%;
         }
     </style>
 </head>
@@ -276,9 +290,9 @@
 
 <div class="certificate">
     <div class="watermark">{{ strtoupper($school->name ?? 'CERTIFICAT') }}</div>
+
     <div class="content">
 
-        <!-- ═══ EN-TÊTE ═════════════════════════════════════════════════ -->
         <div class="header">
             <table class="header-table">
                 <tr>
@@ -292,86 +306,88 @@
                         @endif
                     </td>
                     <td class="title-cell">
-                        <div class="school-name">{{ strtoupper($school->name ?? 'CENTRE DE FORMATION') }}</div>
+                        <div class="school-name">{{ strtoupper($school->name ?? 'SHELBY ACADEMY') }}</div>
                         <div class="school-info">
-                            {{ $school->address ?? '' }}<br>
-                            📞 {{ $school->phone ?? '' }} | ✉ {{ $school->email ?? '' }}
+                            {{ $school->address ?? 'Douala Port' }}<br>
+                            Tél: {{ $school->phone ?? '+237659666110' }} | Email: {{ $school->email ?? 'lioneltala93230@gmail.com' }}
                         </div>
                     </td>
                 </tr>
             </table>
         </div>
 
-        <!-- ═══ TITRE ═══════════════════════════════════════════════════ -->
         <div class="doc-title">
             <h1>CERTIFICAT DE SCOLARITÉ</h1>
         </div>
 
-        <!-- ═══ CORPS ─────────────────────────────────────────────────── -->
         <div class="body-text">
-            <p>Je soussigné(e), <strong style="color: {{ $primaryColor }};">{{ $school->director_name ?? 'Le Directeur Général' }}</strong>,
-            responsable du centre <strong style="color: {{ $primaryColor }};">{{ $school->name ?? '' }}</strong>,
-            certifie que l'étudiant(e) :</p>
+            <p>Je soussigné(e), <strong>Le Directeur Général</strong>, responsable de l'établissement d'enseignement supérieur <strong>{{ $school->name ?? 'Shelby Academy' }}</strong>, certifie par la présente que l'étudiant(e) :</p>
         </div>
 
-        <div class="student-name">
-            {{ strtoupper($student->last_name) }} {{ $student->first_name }}
+        <div class="student-container">
+            <div class="student-name">
+                {{ strtoupper($student->last_name) }} {{ $student->first_name }}
+            </div>
         </div>
 
-        <div class="attestation-box">
-            <p style="margin: 0;">est régulièrement inscrit(e) à notre établissement pour l'année académique
-            <strong style="color: {{ $primaryColor }};">{{ $registration?->academicYear->name ?? date('Y') }}</strong>.</p>
+        <div class="inscription-text">
+            est régulièrement inscrit(e) au sein de notre institution pour le compte de l'année académique <strong>{{ $registration?->academicYear->name ?? '2026-2027' }}</strong>.
         </div>
 
-        <!-- ═══ INFORMATIONS ──────────────────────────────────────────── -->
         <table class="info-table">
             <tr>
-                <td class="info-label">Matricule :</td>
-                <td class="info-value"><strong style="color: {{ $primaryColor }};">{{ $student->matricule }}</strong></td>
-                <td class="info-label">Date de naissance :</td>
-                <td class="info-value">{{ $student->birth_date->format('d/m/Y') }}</td>
+                <td class="w-label">Matricule</td>
+                <td class="w-value">{{ $student->matricule }}</td>
+                <td class="w-label">Né(e) le</td>
+                <td class="w-value">{{ $student->birth_date ? $student->birth_date->format('d/m/Y') : '-' }}</td>
             </tr>
             <tr>
-                <td class="info-label">Formation :</td>
-                <td class="info-value">{{ $registration?->program->name ?? '-' }}</td>
-                <td class="info-label">Lieu de naissance :</td>
-                <td class="info-value">{{ $student->birth_place ?? '-' }}</td>
+                <td class="w-label">Filière</td>
+                <td class="w-value">{{ $registration?->program->name ?? '-' }}</td>
+                <td class="w-label">Lieu</td>
+                <td class="w-value">{{ $student->birth_place ?? '-' }}</td>
             </tr>
             <tr>
-                <td class="info-label">Niveau :</td>
-                <td class="info-value">{{ $registration?->level->name ?? '-' }}</td>
-                <td class="info-label">Sexe :</td>
-                <td class="info-value">{{ $student->sexe ?? '-' }}</td>
+                <td class="w-label">Niveau</td>
+                <td class="w-value">{{ $registration?->level->name ?? '-' }}</td>
+                <td class="w-label">Sexe</td>
+                <td class="w-value">{{ $student->sexe ?? '-' }}</td>
             </tr>
         </table>
 
         <div class="body-text">
-            <p>L'intéressé(e) remplit toutes les conditions de scolarité et est autorisé(e) à suivre les cours.</p>
-            <p>Le présent certificat est délivré pour servir et valoir ce que de droit.</p>
+            <p>L'intéressé(e) est à ce titre autorisé(e) à fréquenter et à participer à l'ensemble des activités académiques liées à son cycle d'études.</p>
+            <p>En foi de quoi, ce certificat lui est délivré pour servir et valoir ce que de droit.</p>
         </div>
 
-        <!-- ═══ BAS DE PAGE (QR à gauche, Signature à droite) ═══════════ -->
-        <div class="footer-bottom">
-            <div class="qr-box">
-                @if(isset($qrCodeBase64))
-                    <img src="{{ $qrCodeBase64 }}" class="qr-code" alt="QR Code">
-                    <div class="qr-text">🔒 Scanner pour vérifier</div>
-                @endif
-            </div>
-            <div class="signature-box">
-                <div class="signature-line">
-                    {{ $school->director_name ?? 'Le Directeur Général' }}
-                </div>
-                <div class="signature-title">Cachet et signature du centre</div>
-                <div class="signature-title" style="font-size: 8px; margin-top: 6px;">
-                    Fait à {{ $school->city ?? 'Douala' }}, le {{ $date->format('d/m/Y') }}
-                </div>
-            </div>
-        </div>
+        <table class="footer-layout-table">
+            <tr>
+                <td class="qr-cell">
+                    @if(isset($qrCodeBase64))
+                        <div class="qr-box">
+                            <img src="{{ $qrCodeBase64 }}" class="qr-code" alt="QR Code">
+                            <div class="qr-text">[] Scanner pour vérifier</div>
+                        </div>
+                    @endif
+                </td>
 
-        <!-- ═══ FOOTER ═══════════════════════════════════════════════════ -->
+                <td class="signature-cell">
+                    <div class="signature-box">
+                        <div class="signature-line">
+                            Le Directeur Général
+                        </div>
+                        <div class="signature-title">Cachet et signature du centre</div>
+
+                        <div class="signature-date">
+                            Fait à {{ $school->city ?? 'Douala' }}, le {{ $date->format('d/m/Y') }}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
         <div class="footer">
-            {{ $school->footer_text ?? 'Merci de faire confiance à notre centre de formation' }}
+            Merci de faire confiance à notre centre de formation
         </div>
 
         <div class="reference">

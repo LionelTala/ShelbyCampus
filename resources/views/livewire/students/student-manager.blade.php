@@ -4,7 +4,6 @@
 @endphp
 
 <div>
-    <!-- Messages flash -->
     @if(session('success'))
         <div class="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4 mb-4 sm:mb-6">
             <div class="flex items-center justify-between">
@@ -29,7 +28,6 @@
         </div>
     @endif
 
-    <!-- En-tête -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 sm:mb-6">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Gestion des étudiants</h1>
@@ -46,6 +44,15 @@
                     <i class="fas fa-certificate mr-1 sm:mr-2"></i>Certificats du niveau
                 </button>
             @endif
+            @if (auth()->user()->isAdminCentre() || auth()->user()->isSuperAdmin())
+                
+           
+            <button wire:click="generateFinancialReport" class="px-3 sm:px-4 py-1.5 sm:py-2 text-white rounded-lg text-sm transition hover:opacity-90"
+                    style="background: linear-gradient(135deg, {{ $primaryColor }}, {{ $secondaryColor }})">
+                <i class="fas fa-file-invoice-dollar mr-1 sm:mr-2"></i>Rapport Financier
+            </button>
+             @endif
+
             <button wire:click="exportList" class="px-3 sm:px-4 py-1.5 sm:py-2 text-white rounded-lg text-sm transition hover:opacity-90"
                     style="background: linear-gradient(135deg, {{ $primaryColor }}, {{ $secondaryColor }})">
                 <i class="fas fa-file-pdf mr-1 sm:mr-2"></i>Exporter la liste
@@ -53,7 +60,6 @@
         </div>
     </div>
 
-    <!-- Filtres -->
     <div class="bg-white rounded-xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden mb-4 sm:mb-6">
         <div class="p-4 sm:p-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -97,12 +103,8 @@
         </div>
     </div>
 
-    <!-- Liste des étudiants avec scroll indépendant -->
     <div class="bg-white rounded-xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-
-        <!-- Conteneur avec scroll uniquement pour le tableau -->
         <div class="student-table-container">
-            <!-- Version mobile (cartes) -->
             <div class="block sm:hidden divide-y divide-slate-100 max-h-[60vh] overflow-y-auto">
                 @forelse($students as $student)
                     @php $currentReg = $student->registrations->first(); @endphp
@@ -154,7 +156,6 @@
                 @endforelse
             </div>
 
-            <!-- Version desktop (tableau avec scroll) -->
             <div class="hidden sm:block overflow-x-auto">
                 <div class="student-table-wrapper" style="max-height: 550px; overflow-y: auto; overflow-x: auto;">
                     <table class="w-full text-sm">
@@ -225,13 +226,11 @@
             </div>
         </div>
 
-        <!-- Pagination -->
         <div class="p-3 sm:p-4 border-t border-slate-200 bg-slate-50">
             {{ $students->links() }}
         </div>
     </div>
 
-    <!-- MODAL VOIR ÉTUDIANT -->
     @if($showViewModal && $viewingStudent)
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4" wire:click.self="closeViewModal">
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
@@ -243,7 +242,6 @@
                 </div>
                 <div class="p-4 sm:p-6">
                     <div class="flex flex-col sm:flex-row gap-6">
-                        <!-- Photo -->
                         <div class="text-center">
                             @if($viewingStudent->photo)
                                 <img src="{{ Storage::url($viewingStudent->photo) }}" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover mx-auto border-4" style="border-color: {{ $primaryColor }}">
@@ -264,7 +262,6 @@
                                 </button>
                             </div>
                         </div>
-                        <!-- Infos -->
                         <div class="flex-1 space-y-3">
                             <div class="grid grid-cols-2 gap-2 text-sm">
                                 <p><span class="font-semibold text-slate-700">Matricule:</span> <span class="text-slate-600">{{ $viewingStudent->matricule }}</span></p>
@@ -295,7 +292,6 @@
         </div>
     @endif
 
-    <!-- MODAL MODIFIER ÉTUDIANT -->
     @if($showEditModal)
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4" wire:click.self="closeEditModal">
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
@@ -416,7 +412,6 @@
         </div>
     @endif
 
-    <!-- MODAL SUPPRESSION -->
     @if($showDeleteModal)
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
             <div class="bg-white rounded-xl sm:rounded-2xl shadow-2xl max-w-md w-full">
@@ -434,8 +429,8 @@
                         <button wire:click="closeDeleteModal" class="w-full sm:w-auto px-3 sm:px-4 py-1.5 sm:py-2 text-sm border border-slate-300 rounded-lg hover:bg-slate-50 transition">
                             Annuler
                         </button>
-                        <button wire:click="delete" class="w-full sm:w-auto px-3 sm:px-4 py-1.5 sm:py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
-                            <i class="fas fa-trash-alt mr-1 sm:mr-2"></i>Supprimer
+                        <button wire:click="delete" class="w-full sm:w-auto px-4 py-1.5 sm:py-2 text-white bg-red-600 rounded-lg text-sm hover:bg-red-700 transition">
+                            Supprimer
                         </button>
                     </div>
                 </div>

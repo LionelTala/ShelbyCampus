@@ -21,6 +21,10 @@ class Student extends Model
         'parent_name',
         'parent_phone',
         'status',
+        'sexe',
+        'nationalite',
+        'region',
+        'num_cni'
     ];
 
     protected $casts = [

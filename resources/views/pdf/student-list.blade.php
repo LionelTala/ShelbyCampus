@@ -2,11 +2,12 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Liste des étudiants - {{ $date->format('d/m/Y') }}</title>
+    <title>Liste des Étudiants</title>
     <style>
+        /* 1. Définition des marges physiques de la page */
         @page {
-            size: A4;
-            margin: 15mm;
+            size: A4 portrait;
+            margin: 20mm 15mm 20mm 15mm;
         }
 
         * {
@@ -17,361 +18,281 @@
 
         body {
             font-family: 'DejaVu Sans', 'Arial', sans-serif;
-            font-size: 10px;
-            line-height: 1.4;
-            color: #1a1a2e;
             background: white;
-        }
-
-        .page-container {
-            position: relative;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .main-content {
-            flex: 1;
-        }
-
-        /* ─── EN-TÊTE ───────────────────────────────────────────────── */
-        .header {
-            display: table;
+            color: #1e293b;
+            line-height: 1.5;
             width: 100%;
-            border-bottom: 3px solid {{ $school->primary_color ?? '#1e3a8a' }};
-            padding-bottom: 10px;
-            margin-bottom: 14px;
         }
 
-        .header-logo { display: table-cell; width: 80px; vertical-align: middle; }
-        .header-logo img { height: 65px; }
+        .container {
+            width: 96%;
+            margin-left: 10px;
+            position: relative;
+        }
 
-        .header-info {
-            display: table-cell;
+        /* ─── EN-TÊTE PARFAITEMENT ALIGNÉ ───────────────────────────── */
+        .header {
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .logo-cell {
+            width: 90px;
+            text-align: left;
             vertical-align: middle;
-            text-align: center;
+            margin-top: 20px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+             
+        }
+
+        .title-cell {
+            text-align: right;
+            vertical-align: middle;
         }
 
         .school-name {
-            font-size: 15px;
+            font-size: 22px;
             font-weight: bold;
-            color: {{ $school->primary_color ?? '#1e3a8a' }};
-            letter-spacing: 1px;
+            color: {{ $school->primary_color ?? '#2563EB' }};
+            letter-spacing: 0.5px;
             text-transform: uppercase;
         }
 
-        .school-sub {
-            font-size: 9px;
-            color: #555;
-            margin-top: 2px;
+        .school-info {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 4px;
+            line-height: 1.4;
         }
 
-        .header-right {
-            display: table-cell;
-            width: 80px;
-            vertical-align: middle;
-        }
-
-        /* ─── TITRE ─────────────────────────────────────────────────── */
-        .doc-title-wrap {
-            text-align: center;
-            margin: 12px 0 15px;
-        }
-
+        /* ─── TITRE DE LA LISTE EFFECTIF ───────────────────────────── */
         .doc-title {
+            text-align: center;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .doc-title h1 {
             display: inline-block;
-            font-size: 16px;
+            font-size: 20px;
             font-weight: bold;
-            color: #1e3a8a;
-            letter-spacing: 3px;
-            padding: 6px 30px;
-            border-top: 2px solid #1e3a8a;
-            border-bottom: 2px solid #1e3a8a;
-        }
-
-        /* ─── FILTRES ───────────────────────────────────────────────── */
-        .filters-block {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px 12px;
-            margin-bottom: 15px;
-        }
-
-        .filters-title {
-            font-weight: bold;
-            font-size: 9px;
-            color: #1e3a8a;
+            color: #0f172a;
             text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .filters-content {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            font-size: 9px;
-        }
-
-        .filter-item {
+            letter-spacing: 1.5px;
+            margin: 0;
+            padding: 6px 30px;
+            border-top: 3px solid {{ $school->secondary_color ?? '#7C3AED' }};
+            border-bottom: 3px solid {{ $school->secondary_color ?? '#7C3AED' }};
             background: white;
-            padding: 4px 10px;
-            border-radius: 4px;
-            border: 1px solid #e2e8f0;
+        }
+
+        /* ─── BLOC DES FILTRES ACTIFS ──────────────────────────────── */
+        .filters-box {
+            width: 98%;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            border-left: 4px solid {{ $school->secondary_color ?? '#7C3AED' }};
+            padding: 10px 15px;
+            font-size: 12px;
+        }
+
+        .filters-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .filters-table td {
+            padding: 2px 0;
         }
 
         .filter-label {
             font-weight: bold;
             color: #475569;
+            width: 15%;
         }
 
         .filter-value {
-            color: #1e3a8a;
-            font-weight: 500;
-            margin-left: 5px;
+            color: #000000;
+            font-weight: bold;
         }
 
-        /* ─── TABLEAU ───────────────────────────────────────────────── */
-        .students-table {
+        /* ─── TABLEAU DES ÉTUDIANTS NETTOYÉ ───────────────────────── */
+        .student-table {
+            width: 98%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            table-layout: fixed;
+        }
+
+        .student-table th {
+            background-color: {{ $school->primary_color ?? '#2563EB' }};
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 11px;
+            padding: 10px 8px;
+            text-align: left;
+            border: 1px solid {{ $school->primary_color ?? '#2563EB' }};
+        }
+
+        .student-table td {
+            padding: 9px 8px;
+            font-size: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+            color: #0f172a;
+        }
+
+        /* Alternance des lignes pour une meilleure lecture */
+        .student-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        /* Tailles strictes des colonnes pour éviter les débordements */
+        .col-num { width: 6%; text-align: center; font-weight: bold; color: #64748b; }
+        .col-mat { width: 18%; font-weight: bold; }
+        .col-name { width: 46%; text-transform: uppercase; }
+        .col-sexe { width: 10%; text-align: center; }
+        .col-date { width: 20%; text-align: right; }
+
+        .student-table th.col-num, .student-table th.col-sexe { text-align: center; }
+        .student-table th.col-date { text-align: right; }
+
+        /* ─── PIED DE PAGE ET EMPREINTE DE DATE ────────────────────── */
+        .footer-info {
+            margin-top: 30px;
+            width: 98%;
+            font-size: 10px;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+
+        .footer-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 15px;
-            font-size: 9px;
         }
 
-        .students-table th {
-            background: #1e3a8a;
-            color: white;
-            padding: 8px 6px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 9px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .students-table td {
-            border: 1px solid #dbe4f3;
-            padding: 6px 5px;
+        .footer-left {
             text-align: left;
         }
 
-        .students-table tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
-
-        .students-table tbody tr:hover {
-            background: #eef2ff;
-        }
-
-        .badge-active {
-            background: #dcfce7;
-            color: #166534;
-            padding: 2px 6px;
-            border-radius: 12px;
-            font-size: 8px;
-            font-weight: bold;
-        }
-
-        .badge-pending {
-            background: #fef3c7;
-            color: #92400e;
-            padding: 2px 6px;
-            border-radius: 12px;
-            font-size: 8px;
-            font-weight: bold;
-        }
-
-        .badge-archived {
-            background: #fee2e2;
-            color: #991b1b;
-            padding: 2px 6px;
-            border-radius: 12px;
-            font-size: 8px;
-            font-weight: bold;
-        }
-
-        .badge-graduated {
-            background: #dbeafe;
-            color: #1e40af;
-            padding: 2px 6px;
-            border-radius: 12px;
-            font-size: 8px;
-            font-weight: bold;
-        }
-
-        /* ─── RÉCAPITULATIF ─────────────────────────────────────────── */
-        .summary-box {
-            margin-top: 15px;
-            padding: 10px 12px;
-            background: #f1f5f9;
-            border-radius: 8px;
-            display: flex;
-            justify-content: space-between;
-            font-size: 9px;
-        }
-
-        /* ─── SIGNATURE ─────────────────────────────────────────────── */
-        .signature-section {
-            margin-top: 20px;
+        .footer-right {
             text-align: right;
-        }
-
-        .signature-line {
-            display: inline-block;
-            width: 200px;
-            border-top: 1px solid #333;
-            padding-top: 6px;
-            text-align: center;
-        }
-
-        .signature-name {
-            font-size: 10px;
-            font-weight: bold;
-            color: #1e3a8a;
-        }
-
-        /* ─── FOOTER ────────────────────────────────────────────────── */
-        .footer {
-            margin-top: 20px;
-            text-align: center;
-            font-size: 7.5px;
-            color: #888;
-            border-top: 1px solid #ddd;
-            padding-top: 8px;
+            font-style: italic;
         }
     </style>
 </head>
 <body>
 
 @php
-    $primaryColor = $school->primary_color ?? '#1e3a8a';
-    $statusCounts = [
-        'active' => 0,
-        'pending' => 0,
-        'archived' => 0,
-        'graduated' => 0,
-    ];
-    foreach($students as $student) {
-        if (isset($statusCounts[$student->status])) {
-            $statusCounts[$student->status]++;
+    $primaryColor = $school->primary_color ?? '#2563EB';
+    $secondaryColor = $school->secondary_color ?? '#7C3AED';
+    $hasLogo = false;
+    if ($school && !empty($school->logo)) {
+        try {
+            $hasLogo = Storage::disk('public')->exists($school->logo);
+        } catch (\Exception $e) {
+            $hasLogo = false;
         }
     }
 @endphp
 
-<div class="page-container">
-    <div class="main-content">
-        <!-- ═══ EN-TÊTE ═══════════════════════════════════════════════ -->
-        <div class="header">
-            <div class="header-logo">
-                @if($school->logo)
-                    <img src="{{ public_path('storage/'.$school->logo) }}" alt="Logo">
-                @endif
-            </div>
-            <div class="header-info">
-                <div class="school-name">{{ strtoupper($school->name ?? 'INSTITUT DE FORMATION') }}</div>
-                <div class="school-sub">{{ $school->address ?? '' }}</div>
-                <div class="school-sub">📞 {{ $school->phone ?? '' }} &bull; ✉ {{ $school->email ?? '' }}</div>
-            </div>
-            <div class="header-right"></div>
-        </div>
+<div class="container">
 
-        <!-- ═══ TITRE ═════════════════════════════════════════════════ -->
-        <div class="doc-title-wrap">
-            <div class="doc-title">📋 LISTE DES ÉTUDIANTS</div>
-        </div>
-
-        <!-- ═══ FILTRES ═══════════════════════════════════════════════ -->
-        <div class="filters-block">
-            <div class="filters-title">📌 Filtres appliqués</div>
-            <div class="filters-content">
-                <div class="filter-item">
-                    <span class="filter-label">Formation :</span>
-                    <span class="filter-value">{{ $filters['program'] ?? 'Toutes' }}</span>
-                </div>
-                <div class="filter-item">
-                    <span class="filter-label">Niveau :</span>
-                    <span class="filter-value">{{ $filters['level'] ?? 'Tous' }}</span>
-                </div>
-                <div class="filter-item">
-                    <span class="filter-label">Statut :</span>
-                    <span class="filter-value">{{ $filters['status'] ?? 'Tous' }}</span>
-                </div>
-                <div class="filter-item">
-                    <span class="filter-label">Date génération :</span>
-                    <span class="filter-value">{{ $date->format('d/m/Y H:i') }}</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- ═══ TABLEAU DES ÉTUDIANTS ═══════════════════════════════════ -->
-        <table class="students-table">
-            <thead>
-                <tr>
-                    <th width="5%">#</th>
-                    <th width="15%">Matricule</th>
-                    <th width="20%">Nom & Prénoms</th>
-                    <th width="12%">Date naiss.</th>
-                    <th width="12%">Téléphone</th>
-                    <th width="12%">Formation</th>
-                    <th width="12%">Niveau</th>
-                    <th width="12%">Statut</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($students as $index => $student)
-                    @php
-                        $currentReg = $student->registrations->first();
-                    @endphp
-                    <tr>
-                        <td>{{ $index + 1 }}</td>
-                        <td><strong style="color: {{ $primaryColor }}">{{ $student->matricule }}</strong></td>
-                        <td>{{ strtoupper($student->last_name) }} {{ $student->first_name }}</td>
-                        <td>{{ $student->birth_date->format('d/m/Y') }}</td>
-                        <td>{{ $student->phone ?? '-' }}</td>
-                        <td>{{ $currentReg?->program->shortcode ?? '-' }}</td>
-                        <td>{{ $currentReg?->level->name ?? '-' }}</td>
-                        <td>
-                            @if($student->status == 'active')
-                                <span class="badge-active">✓ Actif</span>
-                            @elseif($student->status == 'pending')
-                                <span class="badge-pending">⏳ En attente</span>
-                            @elseif($student->status == 'graduated')
-                                <span class="badge-graduated">🎓 Diplômé</span>
-                            @else
-                                <span class="badge-archived">📁 Archivé</span>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">
+                    @if($hasLogo)
+                        <img src="{{ storage_path('app/public/' . $school->logo) }}" class="logo" alt="Logo">
+                    @else
+                        <div class="logo" style="background: linear-gradient(135deg, {{ $primaryColor }}, {{ $secondaryColor }}); display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                            <span style="color: white; font-size: 32px;">🎓</span>
+                        </div>
+                    @endif
+                </td>
+                <td class="title-cell">
+                    <div class="school-name">{{ strtoupper($school->name ?? 'SHELBY ACADEMY') }}</div>
+                    <div class="school-info">
+                        {{ $school->address ?? 'Douala Port' }}<br>
+                        Tél: {{ $school->phone ?? '+237659666110' }} | Email: {{ $school->email ?? 'lioneltala93230@gmail.com' }}
+                    </div>
+                </td>
+            </tr>
         </table>
-
-        <!-- ═══ RÉCAPITULATIF ══════════════════════════════════════════ -->
-        <div class="summary-box">
-            <div><strong>Total étudiants :</strong> {{ count($students) }}</div>
-            <div><strong>Actifs :</strong> {{ $statusCounts['active'] }}</div>
-            <div><strong>En attente :</strong> {{ $statusCounts['pending'] }}</div>
-            <div><strong>Diplômés :</strong> {{ $statusCounts['graduated'] }}</div>
-            <div><strong>Archivés :</strong> {{ $statusCounts['archived'] }}</div>
-        </div>
-
     </div>
 
-    <!-- ═══ SIGNATURE ═════════════════════════════════════════════════ -->
-    <div class="signature-section">
-        <div class="signature-line">
-            <div class="signature-name">{{ $school->director_name ?? 'Le Directeur Général' }}</div>
-            <div style="font-size:7px;">Cachet et signature</div>
-        </div>
+    <div class="doc-title">
+        <h1>LISTE DES ÉTUDIANTS</h1>
     </div>
 
-    <!-- ═══ FOOTER ════════════════════════════════════════════════════ -->
-    <div class="footer">
-        <strong>{{ strtoupper($school->name ?? 'INSTITUT DE FORMATION') }}</strong> |
-        {{ $school->address ?? '' }} | 📞 {{ $school->phone ?? '' }} | ✉ {{ $school->email ?? '' }}<br>
-        Document généré le {{ $date->format('d/m/Y à H:i') }} — Liste officielle des étudiants
+    <div class="filters-box">
+        <table class="filters-table">
+            <tr>
+                <td class="filter-label">Filière :</td>
+                <td class="filter-value">{{ $filters['program'] }}</td>
+                <td class="filter-label" style="text-align: right; padding-right: 15px;">Niveau :</td>
+                <td class="filter-value">{{ $filters['level'] }}</td>
+            </tr>
+        </table>
     </div>
+
+    <table class="student-table">
+        <thead>
+            <tr>
+                <th class="col-num">N°</th>
+                <th class="col-mat">Matricule</th>
+                <th class="col-name">Nom & Prénom(s)</th>
+                <th class="col-sexe">Sexe</th>
+                <th class="col-date">Date de Naiss.</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($students as $index => $student)
+                <tr>
+                    <td class="col-num">{{ $index + 1 }}</td>
+                    <td class="col-mat">{{ $student->matricule }}</td>
+                    <td class="col-name">{{ strtoupper($student->last_name) }} {{ $student->first_name }}</td>
+                    <td class="col-sexe">{{ $student->sexe ?? '-' }}</td>
+                    <td class="col-date">{{ $student->birth_date ? \Carbon\Carbon::parse($student->birth_date)->format('d/m/Y') : '-' }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 20px; color: #64748b;">
+                        Aucun étudiant trouvé pour cette sélection.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <div class="footer-info">
+        <table class="footer-table">
+            <tr>
+                <td class="footer-left">
+                    Total : <strong>{{ $students->count() }}</strong> étudiant(e)s inscrit(e)s
+                </td>
+                <td class="footer-right">
+                    Imprimé le {{ \Carbon\Carbon::parse($date)->format('d/m/Y à H:i') }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
 </div>
+
 </body>
 </html>

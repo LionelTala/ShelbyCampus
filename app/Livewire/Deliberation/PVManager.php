@@ -11,7 +11,7 @@ use App\Models\EvaluationGrid;
 use App\Helpers\DeliberationHelper;
 use Barryvdh\DomPDF\Facade\Pdf;
 
-class PVManager extends Component
+class PvManager extends Component
 {
     public $selectedProgramId = null;
     public $selectedLevelId = null;

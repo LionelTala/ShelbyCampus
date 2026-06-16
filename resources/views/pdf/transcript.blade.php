@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Relevé de notes - {{ $result['student']->matricule }}</title>
+    <title>Relevé de notes - {{ $result['student']?->matricule ?? 'Inconnu' }}</title>
     <style>
         @page {
             size: A4;
@@ -27,7 +27,7 @@
         .header {
             display: table;
             width: 100%;
-            border-bottom: 3px solid {{ $school->primary_color ?? '#1e3a8a' }};
+            border-bottom: 3px solid {{ $school?->primary_color ?? '#1e3a8a' }};
             padding-bottom: 10px;
             margin-bottom: 14px;
         }
@@ -44,7 +44,7 @@
         .school-name {
             font-size: 15px;
             font-weight: bold;
-            color: {{ $school->primary_color ?? '#1e3a8a' }};
+            color: {{ $school?->primary_color ?? '#1e3a8a' }};
             letter-spacing: 1px;
             text-transform: uppercase;
         }
@@ -248,9 +248,8 @@
         .bottom-section {
             position: fixed;
             bottom: 60mm;
-
             display: table;
-            width: calc(100% - 0mm);
+            width: 100%;
         }
 
         .bottom-qr {
@@ -288,7 +287,7 @@
         .signature-city {
             font-size: 10px;
             color: #333;
-            margin-bottom: 32px;
+            margin-bottom: 45px;
         }
 
         .signature-line {
@@ -325,67 +324,87 @@
 <body>
 
 @php
-    $student      = $result['student'];
-    $level        = $result['level'];
-    $program      = $result['program'];
+    $student      = $result['student'] ?? null;
+    $level        = $result['level'] ?? null;
+    $program      = $result['program'] ?? null;
     $school       = $school ?? \App\Models\School::first();
-    $primaryColor = $school->primary_color ?? '#1e3a8a';
+    $primaryColor = $school?->primary_color ?? '#1e3a8a';
 
-    // QR Code — même logique que generatePaymentQRData
-    $qrUrl          = generateTranscriptQRData($student, $result['periods'] ?? [], $result['average'] ?? 0);
-    $qrCodeBase64   = 'data:image/png;base64,' . base64_encode(\SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(80)->generate($qrUrl));
+    $qrCodeBase64 = null;
+    if ($student) {
+        $registration = $result['registration'] ?? $student->registrations()
+            ->where('program_id', $program?->id)
+            ->where('level_id', $level?->id)
+            ->first();
+
+        $qrUrl = generateTranscriptQRData(
+            $student,
+            $result['periods'] ?? [],
+            $result['average'] ?? 0,
+            $registration
+        );
+
+        if ($qrUrl) {
+            $qrCodeBase64 = 'data:image/png;base64,' . base64_encode(\SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(80)->generate($qrUrl));
+        }
+    }
 @endphp
 
-<!-- ═══ EN-TÊTE ════════════════════════════════════════════════════════ -->
 <div class="header">
     <div class="header-logo">
-        @if($school->logo)
+        @if($school && $school->logo && file_exists(public_path('storage/'.$school->logo)))
             <img src="{{ public_path('storage/'.$school->logo) }}" alt="Logo">
+        @else
+            <div style="height: 65px;"></div>
         @endif
     </div>
     <div class="header-info">
-        <div class="school-name">{{ strtoupper($school->name ?? 'INSTITUT DE FORMATION') }}</div>
-        <div class="school-sub">{{ $school->address ?? '' }}</div>
-        <div class="school-sub">Tél : {{ $school->phone ?? '' }} &bull; {{ $school->email ?? '' }}</div>
+        <div class="school-name">{{ strtoupper($school?->name ?? 'INSTITUT DE FORMATION') }}</div>
+        <div class="school-sub">{{ $school?->address ?? '' }}</div>
+        <div class="school-sub">Tél : {{ $school?->phone ?? '' }} @if($school?->email) &bull; {{ $school->email }} @endif</div>
     </div>
     <div style="display:table-cell; width:80px;"></div>
 </div>
 
-<!-- ═══ TITRE ══════════════════════════════════════════════════════════ -->
 <div class="doc-title-wrap">
     <div class="doc-title">RELEVÉ DE NOTES</div>
 </div>
 
-<!-- ═══ INFORMATIONS ÉTUDIANT ══════════════════════════════════════════ -->
 <div class="info-block">
     <div class="info-block-title">Informations de l'étudiant</div>
     <table class="info-table">
         <tr>
             <td class="info-label">Nom &amp; Prénoms :</td>
-            <td class="info-value"><strong>{{ strtoupper($student->last_name) }} {{ $student->first_name }}</strong></td>
+            <td class="info-value"><strong>{{ $student ? strtoupper($student->last_name) . ' ' . $student->first_name : '-' }}</strong></td>
             <td class="info-label">Matricule :</td>
-            <td class="info-value"><strong>{{ $student->matricule }}</strong></td>
+            <td class="info-value"><strong>{{ $student?->matricule ?? '-' }}</strong></td>
         </tr>
         <tr>
             <td class="info-label">Date &amp; Lieu de nais. :</td>
-            <td class="info-value">{{ $student->birth_date->format('d/m/Y') }} — {{ $student->birth_place ?? '-' }}</td>
+            <td class="info-value">
+                @if($student?->birth_date)
+                    {{ is_string($student->birth_date) ? \Carbon\Carbon::parse($student->birth_date)->format('d/m/Y') : $student->birth_date->format('d/m/Y') }}
+                @else
+                    -
+                @endif
+                — {{ $student?->birth_place ?? '-' }}
+            </td>
             <td class="info-label">Sexe :</td>
-            <td class="info-value">{{ $student->sexe ?? '-' }}</td>
+            <td class="info-value">{{ $student?->sexe ?? '-' }}</td>
         </tr>
         <tr>
             <td class="info-label">Spécialité :</td>
-            <td class="info-value">{{ $program->name ?? '-' }}</td>
+            <td class="info-value">{{ $program?->name ?? '-' }}</td>
             <td class="info-label">Niveau :</td>
-            <td class="info-value">{{ $level->name ?? '-' }}</td>
+            <td class="info-value">{{ $level?->name ?? '-' }}</td>
         </tr>
         <tr>
             <td class="info-label">Année académique :</td>
-            <td colspan="3">{{ $result['registration']->academicYear->name ?? date('Y') }}</td>
+            <td colspan="3">{{ $result['registration']?->academicYear?->name ?? ($registration?->academicYear?->name ?? date('Y')) }}</td>
         </tr>
     </table>
 </div>
 
-<!-- ═══ TABLEAU DES NOTES ═══════════════════════════════════════════════ -->
 <div class="section-title">Notes par matière</div>
 
 @php
@@ -408,10 +427,10 @@
     </thead>
     <tbody>
         @foreach($result['periods'] ?? [] as $period)
-            @if(count($result['periods']) > 1)
+            @if(count($result['periods'] ?? []) > 1)
             <tr>
                 <td colspan="7" style="background:#e8eef8; font-weight:bold; color:#1e3a8a; padding:5px 8px; font-size:9px; text-transform:uppercase; letter-spacing:0.5px;">
-                    {{ $period['period_label'] }}
+                    {{ $period['period_label'] ?? 'Période' }}
                 </td>
             </tr>
             @endif
@@ -434,8 +453,8 @@
                     $totalCoeffs += $coeff;
                 @endphp
                 <tr>
-                    <td>{{ $course['code'] }}</td>
-                    <td class="text-left">{{ $course['name'] }}</td>
+                    <td>{{ $course['code'] ?? '-' }}</td>
+                    <td class="text-left">{{ $course['name'] ?? 'Matière inconnue' }}</td>
                     <td>{{ number_format($note, 2) }}</td>
                     <td>{{ number_format($note5, 2) }}</td>
                     <td>{{ $coeff }}</td>
@@ -459,7 +478,6 @@
     </tbody>
 </table>
 
-<!-- ═══ RÉCAPITULATIF ══════════════════════════════════════════════════ -->
 @php
     $moyenne     = $totalCoeffs > 0 ? round($totalPoints / $totalCoeffs, 2) : 0;
     $moyenne5    = round($moyenne / 4, 2);
@@ -524,7 +542,6 @@
     </div>
 </div>
 
-<!-- ═══ QR + SIGNATURE (fixés en bas, côte à côte) ══════════════════════ -->
 <div class="bottom-section">
     {{-- QR Code à gauche --}}
     <div class="bottom-qr">
@@ -534,28 +551,26 @@
         @endif
     </div>
 
-    {{-- Espace central --}}
+    {{-- Espace tel quel --}}
     <div class="bottom-spacer"></div>
 
     {{-- Signature à droite --}}
     <div class="bottom-signature">
-
-        <div class="signature-line">
-            <div class="signature-name">{{ $school->director_name ?? 'Le Directeur ' }}</div>
-            <div class="signature-title">{{ $school->director_title ?? '' }}</div>
-        </div>
         <div class="signature-city">
-            Fait à {{ $school->city ?? 'Douala' }}, le {{ now()->format('d/m/Y') }}
+            Fait à {{ $school?->city ?? 'Douala' }}, le {{ now()->format('d/m/Y') }}
+        </div>
+        <div class="signature-line">
+            <div class="signature-name">{{ $school?->director_name ?? 'Le Directeur' }}</div>
+            <div class="signature-title">{{ $school?->director_title ?? 'Directeur Général' }}</div>
         </div>
     </div>
 </div>
 
-<!-- ═══ FOOTER ══════════════════════════════════════════════════════════ -->
 <div class="footer">
-    <strong>{{ strtoupper($school->name ?? 'INSTITUT DE FORMATION') }}</strong>
-    &nbsp;|&nbsp; {{ $school->address ?? '' }}
-    &nbsp;|&nbsp; Tél : {{ $school->phone ?? '' }}
-    &nbsp;|&nbsp; {{ $school->email ?? '' }}<br>
+    <strong>{{ strtoupper($school?->name ?? 'INSTITUT DE FORMATION') }}</strong>
+    @if($school?->address) &nbsp;|&nbsp; {{ $school->address }} @endif
+    @if($school?->phone) &nbsp;|&nbsp; Tél : {{ $school->phone }} @endif
+    @if($school?->email) &nbsp;|&nbsp; {{ $school->email }} @endif<br>
     Document officiel &mdash; généré le {{ now()->format('d/m/Y à H:i') }}
     &nbsp;&bull;&nbsp; Ce document est sécurisé et vérifiable par QR Code
 </div>

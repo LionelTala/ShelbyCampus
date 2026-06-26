@@ -41,7 +41,7 @@
         </header>
 
         <!-- Hero Content -->
-        <div class="container mx-auto px-4 pt-28 pb-12 md:pt-36 md:pb-20">
+        <div class="container d mx-auto px-4 pt-28 pb-12 md:pt-36 md:pb-20">
             <div class="flex flex-col-reverse lg:grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
 
                 <!-- Texte -->

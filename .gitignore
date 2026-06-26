@@ -1,7 +1,7 @@
 /vendor/
 /node_modules/
 .env
- 
+
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
@@ -27,3 +27,7 @@ Thumbs.db
 /.phpunit.result.cache
 *.sqlite
 *.sqlite-journal
+/storage/app/public/logos/*
+/storage/app/public/receipts/*
+/storage/app/public/registration_forms/*
+/storage/app/public/students/*

@@ -28,6 +28,10 @@ class PromotionManager extends Component
 
     protected $listeners = ['confirmPromotion'];
 
+   protected $rules = [
+        'simulationResults' => 'required|array',
+    ];
+
     public function render()
     {
         $programs = Program::where('is_active', true)->orderBy('name')->get();
@@ -40,7 +44,6 @@ class PromotionManager extends Component
                 ->get();
         }
 
-        // Options de période
         $periodOptions = [];
         if ($this->selectedLevelId) {
             $level = Level::find($this->selectedLevelId);
@@ -58,7 +61,6 @@ class PromotionManager extends Component
             }
         }
 
-        // Charger les règles du niveau sélectionné
         if ($this->selectedLevelId) {
             $level = Level::find($this->selectedLevelId);
             if ($level) {
@@ -89,61 +91,68 @@ class PromotionManager extends Component
         $this->isProcessing = true;
         $this->progress = 0;
 
-        $currentYear = AcademicYear::where('is_current', true)->first();
-        $level = Level::find($this->selectedLevelId);
-        $program = $level->program;
+        try {
+            $currentYear = AcademicYear::where('is_current', true)->first();
+            $level = Level::find($this->selectedLevelId);
+            $program = $level?->program;
 
-        // Récupérer tous les étudiants inscrits à ce niveau
-        $registrations = Registration::with(['student'])
-            ->where('level_id', $this->selectedLevelId)
-            ->where('academic_year_id', $currentYear?->id)
-            ->where('status', 'enrolled')
-            ->get();
+            if (!$currentYear || !$level || !$program) {
+                session()->flash('error', 'Données de configuration manquantes (Année active ou Programme).');
+                $this->isProcessing = false;
+                return;
+            }
 
-        $this->totalStudents = $registrations->count();
+            $registrations = Registration::with(['student'])
+                ->where('level_id', $this->selectedLevelId)
+                ->where('academic_year_id', $currentYear->id)
+                ->where('status', 'enrolled')
+                ->get();
 
-        if ($this->totalStudents === 0) {
-            session()->flash('error', 'Aucun étudiant inscrit dans ce niveau.');
-            $this->isProcessing = false;
-            return;
+            $this->totalStudents = $registrations->count();
+
+            if ($this->totalStudents === 0) {
+                session()->flash('error', 'Aucun étudiant en cours d\'apprentissage dans ce niveau.');
+                $this->isProcessing = false;
+                return;
+            }
+
+            $results = [];
+            foreach ($registrations as $index => $reg) {
+                if (!$reg->student) continue;
+
+                $this->progress = round(($index + 1) / $this->totalStudents * 100);
+                $studentResults = $this->calculateStudentResults($reg->id, $level);
+                $decision = $this->determineDecision($studentResults, $level, $program, $reg->student_id);
+                $studentName = $reg->student->last_name . ' ' . $reg->student->first_name;
+
+                $results[] = [
+                    'student_id' => $reg->student->id,
+                    'student_name' => $studentName,
+                    'matricule' => $reg->student->matricule,
+                    'registration_id' => $reg->id,
+                    'average' => $studentResults['average'],
+                    'total_credits' => $studentResults['total_credits'],
+                    'credits_obtained' => $studentResults['credits_obtained'],
+                    'credits_percentage' => $studentResults['credits_percentage'],
+                    'grades_count' => $studentResults['grades_count'],
+                    'expected_grades_count' => $studentResults['expected_grades_count'],
+                    'has_missing_grades' => $studentResults['has_missing_grades'],
+                    'decision' => $decision,
+                    'decision_label' => $this->getDecisionLabel($decision),
+                    'decision_color' => $this->getDecisionColor($decision),
+                ];
+            }
+
+            $this->simulationResults = $results;
+            $this->showSimulation = true;
+
+        } catch (\Exception $e) {
+            Log::error("Erreur de simulation promotion : " . $e->getMessage());
+            session()->flash('error', "La simulation a échoué : " . $e->getMessage());
         }
 
-        $results = [];
-        foreach ($registrations as $index => $reg) {
-            $this->progress = round(($index + 1) / $this->totalStudents * 100);
-
-            // Calculer les résultats de l'étudiant
-            $studentResults = $this->calculateStudentResults($reg->id, $level);
-
-            // Déterminer la décision
-            $decision = $this->determineDecision($studentResults, $level, $program, $reg->student_id);
-
-            // Récupérer le nom complet de l'étudiant
-            $studentName = $reg->student->last_name . ' ' . $reg->student->first_name;
-
-            $results[] = [
-                'student_id' => $reg->student->id,
-                'student_name' => $studentName,
-                'matricule' => $reg->student->matricule,
-                'registration_id' => $reg->id,
-                'average' => $studentResults['average'],
-                'total_credits' => $studentResults['total_credits'],
-                'credits_obtained' => $studentResults['credits_obtained'],
-                'credits_percentage' => $studentResults['credits_percentage'],
-                'grades_count' => $studentResults['grades_count'],
-                'expected_grades_count' => $studentResults['expected_grades_count'],
-                'has_missing_grades' => $studentResults['has_missing_grades'],
-                'decision' => $decision,
-                'decision_label' => $this->getDecisionLabel($decision),
-                'decision_color' => $this->getDecisionColor($decision),
-            ];
-        }
-
-        $this->simulationResults = $results;
-        $this->showSimulation = true;
         $this->isProcessing = false;
     }
-
     private function calculateStudentResults($registrationId, $level)
     {
         // Récupérer TOUTES les matières du niveau avec leurs crédits depuis evaluation_grid_courses
@@ -316,20 +325,43 @@ class PromotionManager extends Component
         $this->isProcessing = true;
         $this->progress = 0;
 
+        // Sécurité majeure : si le tableau s'est vidé, on le re-génère à la volée depuis la base
+        if (empty($this->simulationResults)) {
+            Log::info("simulationResults était vide, re-génération automatique de sécurité lancée.");
+            $this->simulate();
+            if (empty($this->simulationResults)) {
+                session()->flash('error', "Impossible de valider : les données de simulation ont expiré.");
+                $this->isProcessing = false;
+                return;
+            }
+        }
+
         $currentYear = AcademicYear::where('is_current', true)->first();
         $level = Level::find($this->selectedLevelId);
-        $program = $level->program;
+        $program = $level?->program;
+
+        if (!$level || !$program || !$currentYear) {
+            session()->flash('error', 'Erreur de contexte : Impossible de charger le niveau.');
+            $this->isProcessing = false;
+            return;
+        }
+
         $nextLevel = Level::where('program_id', $program->id)
             ->where('rank', $level->rank + 1)
             ->first();
 
-        $nextAcademicYear = AcademicYear::where('start_date', '>', now())->first();
+        // Récupération sécurisée de l'année prochaine (on prend la suivante ou on fallback)
+        $nextAcademicYear = AcademicYear::where('start_date', '>', $currentYear->end_date)
+            ->orderBy('start_date', 'asc')
+            ->first();
 
+        // Lancement de la transaction atomique globale
         DB::beginTransaction();
 
         try {
             $batchNumber = 'PROMO-' . date('Ymd_His');
             $total = count($this->simulationResults);
+            $successCount = 0;
 
             foreach ($this->simulationResults as $index => $result) {
                 $this->progress = round(($index + 1) / $total * 100);
@@ -341,13 +373,12 @@ class PromotionManager extends Component
                     continue;
                 }
 
-                // Mettre à jour le statut de l'inscription
+                // 1. Mettre à jour le statut de l'ancienne inscription
                 $registration->status = $this->getRegistrationStatus($result['decision']);
                 $registration->save();
 
-                // Appliquer l'action selon la décision
+                // 2. Traitement conditionnel selon la décision
                 if ($result['decision'] === 'admitted' && $nextLevel) {
-                    // Créer inscription au niveau supérieur
                     $newRegistrationNumber = 'INS-' . date('Y') . '-' . str_pad(Registration::max('id') + 1, 6, '0', STR_PAD_LEFT);
 
                     Registration::create([
@@ -360,16 +391,15 @@ class PromotionManager extends Component
                         'amount_paid' => 0,
                         'remaining_amount' => 0,
                         'payment_status' => 'pending',
-                        'status' => 'enrolled',
+                        'status' => 'enrolled', // Recommence actif dans le niveau supérieur
                     ]);
                 } elseif ($result['decision'] === 'graduated') {
-                    // Diplômé
                     $student->status = 'graduated';
                     $student->graduated_at = now();
                     $student->save();
                 }
 
-                // Journaliser
+                // 3. Écriture du journal de log obligatoire
                 PromotionLog::create([
                     'student_id' => $student->id,
                     'from_level_id' => $level->id,
@@ -381,17 +411,21 @@ class PromotionManager extends Component
                     'details' => json_encode(['batch' => $batchNumber]),
                     'processed_by' => auth()->id(),
                 ]);
+
+                $successCount++;
             }
 
             DB::commit();
-            session()->flash('success', 'Passage de niveau effectué avec succès !');
+            session()->flash('success', "Passage de niveau effectué avec succès pour {$successCount} étudiant(s) !");
+
+            // Nettoyage de l'état
             $this->showSimulation = false;
             $this->simulationResults = [];
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Erreur lors du passage: ' . $e->getMessage());
-            Log::error('Promotion error: ' . $e->getMessage());
+            Log::error('Erreur Critique lors du traitement de la Promotion : ' . $e->getMessage());
+            session()->flash('error', 'Le traitement a été annulé par sécurité. Erreur : ' . $e->getMessage());
         }
 
         $this->isProcessing = false;

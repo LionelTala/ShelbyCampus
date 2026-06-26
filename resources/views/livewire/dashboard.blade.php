@@ -147,7 +147,9 @@
                             <tr>
                                 <th class="text-left p-3 text-sm font-semibold text-slate-600">Heure</th>
                                 <th class="text-left p-3 text-sm font-semibold text-slate-600">Matière</th>
-                                <th class="text-left p-3 text-sm font-semibold text-slate-600">Classe</th>
+                                <th class="text-left p-3 text-sm font-semibold text-slate-600">Formation</th>
+                                <th class="text-left p-3 text-sm font-semibold text-slate-600">Salle</th>
+
                             </tr>
                         </thead>
                         <tbody>
@@ -156,15 +158,17 @@
                                 <td class="p-3 text-sm">{{ \Carbon\Carbon::parse($course['start'])->format('H:i') }} - {{ \Carbon\Carbon::parse($course['end'])->format('H:i') }}</td>
                                 <td class="p-3 text-sm">{{ $course['course_name'] }}</td>
                                 <td class="p-3 text-sm">{{ $course['level_name'] }}</td>
+                                <td class="p-3 text-sm">{{ $course['room'] }}</td>
+
                             </tr>
                             @endforeach
                         </tbody>
                     </table>
-                    <div class="p-4 border-t border-slate-200 bg-slate-50">
+                    {{-- <div class="p-4 border-t border-slate-200 bg-slate-50">
                         <a href="{{ route('schedules.index') }}" class="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium">
                             Voir l'emploi du temps <i class="fas fa-arrow-right text-xs"></i>
                         </a>
-                    </div>
+                    </div> --}}
                 @else
                     <div class="p-6 text-center text-slate-500">
                         <i class="fas fa-calendar-day text-3xl mb-2 block opacity-50"></i>

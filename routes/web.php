@@ -75,6 +75,7 @@ Route::middleware(['auth','check.licence'])->group(function () {
         return view('registrations.index');
     })->name('registrations.index');
     Route::get('/notifications', function () {
+        if(!auth()->user()->canManageUsers()) return abort(403);
         return view('notifications.index');
     })->name('notifications.index');
     Route::get('/payments', function () {
@@ -88,7 +89,7 @@ Route::middleware(['auth','check.licence'])->group(function () {
         return view('students.index');
     })->name('students.index');
     Route::get('/grades', function () {
-        if (!auth()->user()->canManageFormations()) {
+        if (!auth()->user()->canManageNote()) {
             abort(403);
         }
         return view('grades.index');

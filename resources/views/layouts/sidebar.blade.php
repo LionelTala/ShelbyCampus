@@ -45,7 +45,9 @@
                 </a>
             </li>
 
-            @if($user->canManageFormations())
+            @if ($user->canManagerScolarite())
+
+
                 <!-- Gestion académique -->
                 <div class="pt-4 pb-1">
                     <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Gestion académique</p>
@@ -77,6 +79,8 @@
                         <span class="text-sm font-medium">Paiements</span>
                     </a>
                 </li>
+            @endif
+            @if($user->canManageFormations())
 
                 <!-- Programmes et cours -->
                 <div class="pt-4 pb-1">
@@ -119,6 +123,8 @@
                     </a>
                 </li>
 
+
+
                 <li>
                     <a href="{{ route('schedules.index') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-gray-100 transition-all duration-200 {{ request()->routeIs('schedules.index') ? 'bg-blue-50' : '' }}"
@@ -127,7 +133,12 @@
                         <span class="text-sm font-medium">Emplois du temps</span>
                     </a>
                 </li>
+            @endif
 
+
+
+
+            @if($user->canManageNote())
                 <!-- Évaluations et notes -->
                 <div class="pt-4 pb-1">
                     <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Évaluations & notes</p>
@@ -141,6 +152,12 @@
                         <span class="text-sm font-medium">Notes</span>
                     </a>
                 </li>
+            @endif
+
+
+            @if ($user->canManageFormations())
+
+
 
                 <li>
                     <a href="{{ route('grades.transcript') }}"
@@ -173,11 +190,14 @@
                         <span class="text-sm font-medium">Passage de niveau</span>
                     </a>
                 </li>
-
+            @endif
+            @if ($user->canManageUsers())
                 <!-- Paramètres -->
                 <div class="pt-4 pb-1">
                     <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Paramètres</p>
                 </div>
+
+
 
                 <li>
                     <a href="{{ route('settings.academic-years') }}"
@@ -203,6 +223,8 @@
                 </a>
             </li>
 
+             @if($user->isSuperAdmin() || $user->isAdminCentre())
+
             <li>
                 <a href="{{ route('notifications.index') }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-gray-100 transition-all duration-200 {{ request()->routeIs('notifications.*') ? 'bg-blue-50' : '' }}"
@@ -220,7 +242,8 @@
                 </a>
             </li>
 
-            @if($user->isSuperAdmin() || $user->isAdminCentre())
+
+
                 <!-- Administration -->
                 <div class="pt-4 pb-1">
                     <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Administration</p>

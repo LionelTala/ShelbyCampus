@@ -58,7 +58,8 @@
                     </label>
                     <select wire:model.live="selectedLevelId" class="custom-select w-full px-3 sm:px-4 py-2 text-sm border border-slate-300 rounded-lg bg-white">
                         <option value="">Sélectionner un niveau</option>
-                        @foreach($levels as $level)
+
+                         @foreach($levels as $level)
                             <option value="{{ $level->id }}">{{ $level->name }} (Rang {{ $level->rank }})</option>
                         @endforeach
                     </select>

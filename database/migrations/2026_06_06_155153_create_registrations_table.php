@@ -23,7 +23,7 @@ return new class extends Migration
             $table->decimal('amount_paid', 10, 0)->default(0);
             $table->decimal('remaining_amount', 10, 0)->nullable();
             $table->enum('payment_status', ['pending', 'partial', 'paid'])->default('pending');
-            $table->enum('status', ['enrolled', 'validated', 'failed', 'retaking'])->default('enrolled');
+            $table->enum('status', ['enrolled', 'validated', 'failed', 'retaking','graduated'])->default('enrolled');
             $table->string('document_path')->nullable(); // chemin vers les documents justificatifs
 
             $table->timestamps();

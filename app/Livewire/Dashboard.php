@@ -70,6 +70,7 @@ class Dashboard extends Component
             // Récupérer les cours de l'enseignant pour aujourd'hui
             $today = now()->format('l');
             $todayLower = strtolower($today);
+            //dd($todayLower);
 
             // Mapping des jours en anglais vers français
             $dayMapping = [
@@ -98,10 +99,10 @@ class Dashboard extends Component
                         'end' => $schedule->end_time,
                         'course_name' => $schedule->courseLevel?->course?->name ?? 'N/A',
                         'course_code' => $schedule->courseLevel?->course?->code ?? 'N/A',
-                        'level_name' => $schedule->level?->name ?? 'N/A',
+                        'level_name' => $schedule->level?->program?->name ?? 'N/A',
                         'room' => $schedule->room,
                     ];
-                });
+            });
         }
     }
 

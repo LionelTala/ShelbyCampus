@@ -68,7 +68,7 @@ class User extends Authenticatable
         return $this->isScolarite() || $this->isAdminCentre() || $this->isSuperAdmin();
     }
     public function canManageNote():bool{
-        return $this->isTeacher || $this->isAdminCentre || $this->isSuperAdmin;
+        return $this->isSuperAdmin() || $this->isAdminCentre() || $this->isTeacher() ;
     }
     public function taughtCourses()
     {

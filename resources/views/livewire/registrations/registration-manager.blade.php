@@ -246,8 +246,8 @@
                                     <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Sexe <span class="text-red-500">*</span> </label>
                                     <select wire:model="sexe" class="custom-select w-full px-3 sm:px-4 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white">
                                          <option >Choisir</option>
-                                         <option value="masculin">Masculin</option>
-                                         <option value="feminin">Feminin</option>
+                                         <option value="Masculin">Masculin</option>
+                                         <option value="Feminin">Feminin</option>
                                     </select>
                                     @error('sexe') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                                 </div>
